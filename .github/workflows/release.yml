@@ -1,0 +1,20 @@
+name: Publish macOS update
+on:
+  push:
+    branches: [main]
+    paths: [Vital-Viewer-Mac-Update.json]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate update and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v$(jq -er '.version | select(test("^[0-9]+[.][0-9]+[.][0-9]+$"))' Vital-Viewer-Mac-Update.json)"
+          jq -e '.platform == "darwin" and (.files | length == 11)' Vital-Viewer-Mac-Update.json
+          gh release create "$tag" Vital-Viewer-Mac-Update.json --target "$GITHUB_SHA" --title "Vital Replay Viewer macOS $tag" --notes "macOS-only app update. Use Updates → Check for updates after the one-time Mac channel migration."
