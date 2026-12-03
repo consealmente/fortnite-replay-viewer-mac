@@ -2727,12 +2727,21 @@ function renderRecentReplays(){
   actions.append(open,copy,remove);card.append(detail,actions);list.append(card);
  }
 }
+function recentMerge(rows,cache){const seen=new Set(rows.map(r=>r.code));const result=rows.slice();for(const r of cache){if(!r||!/^([0-9a-f]{32})$/.test(r.code)||!Number.isFinite(r.opened)||seen.has(r.code))continue;seen.add(r.code);result.push({code:r.code,opened:r.opened,label:'Previously cached replay',playlist:''})}return result.sort((a,b)=>b.opened-a.opened).slice(0,50)}
+async function importRecentCache(){
+ const button=$('recent-import');if(button.disabled)return;button.disabled=true;
+ try{const response=await fetch('/api/recent-cached');if(!response.ok)throw Error('Cache unavailable');const cache=await response.json();if(!Array.isArray(cache))throw Error('Invalid cache');
+ const existing=recentRead(localStorage);const merged=recentMerge(existing,cache);localStorage.setItem('vital-mac-recent-replays-v1',JSON.stringify(merged));localStorage.setItem('vital-mac-recent-cache-imported','1');renderRecentReplays();
+ }catch{showToast('Could not import previously cached replays.');}finally{button.disabled=false;}
+}
 function openRecentReplays(){
  const dialog=$('recent-dialog');if(!dialog)return;
  $('recent-search').value='';renderRecentReplays();if(!dialog.open){if(!$('viewer').hidden)setPlaying(false);dialog.showModal()}$('recent-search').focus();
+ try{if(!localStorage.getItem('vital-mac-recent-cache-imported'))importRecentCache()}catch{}
 }
 window.openRecentReplays=openRecentReplays;
 for(const id of ['recent-home','recent-viewer','recent-guest'])$(id).onclick=openRecentReplays;
 $('recent-close').onclick=()=>$('recent-dialog').close();
 $('recent-search').oninput=renderRecentReplays;
-$('recent-clear').onclick=()=>{if(confirm('Clear recent replay history? Downloaded replay files are kept.')){try{localStorage.removeItem('vital-mac-recent-replays-v1')}catch{}renderRecentReplays()}};
+$('recent-import').onclick=importRecentCache;
+$('recent-clear').onclick=()=>{if(confirm('Clear recent replay history? Downloaded replay files are kept.')){try{localStorage.removeItem('vital-mac-recent-replays-v1');localStorage.setItem('vital-mac-recent-cache-imported','1')}catch{}renderRecentReplays()}};

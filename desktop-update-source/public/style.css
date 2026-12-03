@@ -616,3 +616,5 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .recent-toolbar input{flex:1;min-width:0;padding:9px;border:1px solid #40526b;border-radius:7px;background:#0b1320;color:#eaf2ff}
 #recent-list{padding:12px 20px;display:grid;gap:9px}.recent-card{padding:12px;border:1px solid #304058;background:#152131;border-radius:10px;display:flex;justify-content:space-between;gap:12px;align-items:center}.recent-info{display:grid;gap:5px;min-width:0}.recent-info code{font-size:12px;overflow-wrap:anywhere;color:#b9cff0}.recent-actions{display:flex;flex-wrap:wrap;gap:6px}.recent-muted{padding:12px;text-align:center}
 @media(max-width:600px){.recent-card{align-items:stretch;flex-direction:column}}
+
+.recent-toolbar{flex-wrap:wrap}.recent-toolbar input{min-width:140px}

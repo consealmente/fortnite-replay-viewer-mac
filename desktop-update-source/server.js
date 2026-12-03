@@ -1,10 +1,11 @@
 'use strict';
 
 const path = require('path');
+const fs = require('node:fs');
 const express = require('express');
 const routes = require('./src/routes');
 const { attachUser, hasUsers, seedAdminFromEnv } = require('./src/auth');
-const { DATA_DIR } = require('./src/paths');
+const { DATA_DIR, PARSED_DIR } = require('./src/paths');
 
 function extractVitalClaims(payload){
  const players=payload.players;
@@ -58,6 +59,19 @@ const seeded = seedAdminFromEnv();
 
 app.use(express.json({ limit: '4mb' }));
 if (process.env.FN2D_DESKTOP === '1') {
+  app.get('/api/recent-cached', (_req,res) => {
+    try {
+      const rows = [];
+      for(const entry of fs.readdirSync(PARSED_DIR,{withFileTypes:true})){
+        if(!entry.isFile()||!/^([a-f0-9]{32})\.json$/.test(entry.name))continue;
+        try {
+          const stat=fs.lstatSync(path.join(PARSED_DIR,entry.name));
+          if(stat.isFile()&&stat.size>0)rows.push({code:entry.name.slice(0,32),opened:stat.mtimeMs,label:'Previously cached replay',playlist:''});
+        }catch{}
+      }
+      res.set('Cache-Control','no-store').json(rows.sort((a,b)=>b.opened-a.opened).slice(0,50));
+    }catch{res.status(500).json({error:'Could not read the replay cache.'});}
+  });
   app.get('/api/vital-drop/:id', async (req, res) => {
     if (!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(req.params.id)) return res.sendStatus(400);
     try {
