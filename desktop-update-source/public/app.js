@@ -2745,3 +2745,34 @@ $('recent-close').onclick=()=>$('recent-dialog').close();
 $('recent-search').oninput=renderRecentReplays;
 $('recent-import').onclick=importRecentCache;
 $('recent-clear').onclick=()=>{if(confirm('Clear recent replay history? Downloaded replay files are kept.')){try{localStorage.removeItem('vital-mac-recent-replays-v1');localStorage.setItem('vital-mac-recent-cache-imported','1')}catch{}renderRecentReplays()}};
+
+/* macOS home navigation: switch synchronously, without compositor snapshots. */
+(function installMacModeNavigation(){
+ const home=document.getElementById('home');
+ if(!home)return;
+ home.classList.add('mac-home');
+ const board=document.getElementById('board-columns');
+ const header=home.querySelector('.home-head');
+ if(header&&typeof ResizeObserver==='function')new ResizeObserver(()=>home.style.setProperty('--mac-header-bottom',Math.ceil(header.offsetTop+header.offsetHeight+4)+'px')).observe(header);
+ let tournamentScroll=0;
+ let boardScroll=0;
+ home.addEventListener('click',event=>{
+   const button=event.target.closest?.('.tm-switch button[data-mode]');
+   if(!button||!home.contains(button)||!window.Tournaments)return;
+   const next=button.dataset.mode;
+   if(next!=='board'&&next!=='tournaments')return;
+   if(button.disabled||button.closest('[hidden]'))return;
+   event.preventDefault();event.stopImmediatePropagation();
+   const current=window.Tournaments.mode;
+   if(current===next)return;
+   const scroll=home.querySelector('.tm-scroll');
+   if(current==='tournaments'&&scroll)tournamentScroll=scroll.scrollTop;
+   if(current==='board'&&board)boardScroll=board.scrollLeft;
+   const active=document.activeElement;
+   if(active&&home.contains(active)&&active.matches('input,textarea,[contenteditable=true]'))active.blur();
+   window.Tournaments.setMode(next,null,true);
+   if(next==='board'&&board)board.scrollLeft=boardScroll;
+   if(next==='tournaments'&&scroll)scroll.scrollTop=tournamentScroll;
+   button.focus({preventScroll:true});
+ },true);
+})();

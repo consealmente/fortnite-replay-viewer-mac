@@ -2,4 +2,6 @@
 
 Independent macOS update channel. Windows remains in `consealmente/fortnite-replay-viewer`.
 
-v0.1.7 includes native Edit shortcuts, a dedicated Updates menu, local recent replay history (50 codes), and import of previously cached parsed replay codes. The Mac parser and Electron runtime are retained. New assets are named `Vital-Viewer-Mac-Update.json` and require `platform: darwin`. Existing v0.1.5 Mac installations require one-time migration; subsequent updates use Updates → Check for updates. Cached codes show their file modification date rather than a guaranteed last-opened date. The repository is an update overlay, not a full installer.
+v0.1.8 fixes dropped Board/Tournament mode clicks by using synchronous mode changes, makes the home header wrap at narrow widths, uses a stable active tab, positions admin panels below the header and restores scroll offsets when switching. The macOS updater, clipboard support, parser and Recent Replays remain unchanged. Tested isolated packaged Board/Tournament DOM scripts in Chromium at 540, 720, 900, 1100, 1280 and 1440 px with 40 rapid mode clicks; physical macOS execution not tested. The animation was removed for reliable switching.
+
+Existing migrated Mac installations use Updates → Check for updates. This repository is the eleven-file update overlay, not a full installer.

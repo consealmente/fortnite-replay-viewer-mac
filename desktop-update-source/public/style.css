@@ -618,3 +618,25 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @media(max-width:600px){.recent-card{align-items:stretch;flex-direction:column}}
 
 .recent-toolbar{flex-wrap:wrap}.recent-toolbar input{min-width:140px}
+
+/* Mac desktop home: avoid clipped controls and stale animated selection thumbs. */
+#home.mac-home .home-head{flex-wrap:wrap;gap:8px 10px;padding:12px 18px;min-width:0;align-items:center;position:relative;z-index:2}
+#home.mac-home .home-head h1{flex:0 0 auto;white-space:nowrap;font-size:17px}
+#home.mac-home .home-head>.spacer{min-width:0;flex:1 1 0}
+#home.mac-home .home-head>.chip,#home.mac-home .home-user{flex:0 0 auto;white-space:nowrap}
+#home.mac-home .tm-switch{margin-left:0;flex:0 0 auto;max-width:100%}
+#home.mac-home .tm-thumb{display:none!important}
+#home.mac-home .tm-switch button{transition:none;white-space:nowrap;padding:0 12px}
+#home.mac-home .tm-switch button span{display:inline}
+#home.mac-home .tm-switch button[aria-selected=true]{background:var(--accent);color:#14181f}
+#home.mac-home .tm-switch button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+#home.mac-home .quick-form{flex:0 1 280px;min-width:180px;max-width:100%}
+#home.mac-home .quick-form input{flex:1 1 0;width:0;min-width:0}
+#home.mac-home .quick-form .chip{flex:none}
+#home.mac-home:not(.tmode) #tm-view,#home.mac-home.tmode #board-columns{display:none!important}
+#home.mac-home .tm-view,#home.mac-home .tm-scroll,#home.mac-home .board{min-width:0;min-height:0}
+#home.mac-home .tm-fresh .tm-card,#home.mac-home .tm-fresh .tm-game{animation:none!important}
+#home.mac-home .tm-bg::before,#home.mac-home .tm-bg::after{animation:none!important}
+#home.mac-home .accounts-panel{top:var(--mac-header-bottom,58px);max-height:calc(100% - var(--mac-header-bottom,58px) - 12px)}
+@media(max-width:1250px){#home.mac-home .home-head>.spacer{display:none}#home.mac-home .quick-form{flex:1 1 220px}#home.mac-home .home-username{max-width:100px}}
+@media(max-width:720px){#home.mac-home .home-head{padding:10px 12px;gap:7px}#home.mac-home .home-head h1{font-size:15px}#home.mac-home .tm-switch button{padding:0 8px;font-size:12px}#home.mac-home .quick-form{flex:1 1 100%;min-width:0}#home.mac-home .home-user{margin-left:auto}}
