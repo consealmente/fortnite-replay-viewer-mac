@@ -876,7 +876,21 @@ function drawMap() {
   const iw = mapImg.naturalWidth, ih = mapImg.naturalHeight;
   const wW = iw * cal.wppuX, wH = ih * cal.wppuY;
   const [sx, sy] = worldToScreen(cal.ox - wW / 2, cal.oy - wH / 2);
-  ctx.drawImage(mapImg, sx, sy, wW * cam.zoom, wH * cam.zoom);
+  // Use a viewport-clipped source rectangle to avoid oversized GPU draw operations.
+  const scaleX = wW * cam.zoom / iw, scaleY = wH * cam.zoom / ih;
+  if (!(scaleX > 0 && scaleY > 0)) return;
+  const x0 = Math.max(0, Math.floor(-sx / scaleX));
+  const y0 = Math.max(0, Math.floor(-sy / scaleY));
+  const x1 = Math.min(iw, Math.ceil((W - sx) / scaleX));
+  const y1 = Math.min(ih, Math.ceil((H - sy) / scaleY));
+  if (x1 <= x0 || y1 <= y0) return;
+  ctx.save();
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'low';
+  ctx.drawImage(mapImg, x0, y0, x1 - x0, y1 - y0,
+    sx + x0 * scaleX, sy + y0 * scaleY,
+    (x1 - x0) * scaleX, (y1 - y0) * scaleY);
+  ctx.restore();
 }
 
 function drawStorm({ cur, next }) {
@@ -887,6 +901,7 @@ function drawStorm({ cur, next }) {
   ctx.save();
   ctx.beginPath();
   ctx.rect(0, 0, W, H);
+  ctx.moveTo(cxs + rs, cys);
   ctx.arc(cxs, cys, rs, 0, Math.PI * 2, true); // reverse winding -> hole
   ctx.fillStyle = 'rgba(150, 50, 195, 0.26)';
   ctx.fill('evenodd');
