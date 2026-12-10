@@ -185,7 +185,7 @@ document.getElementById('drop-import').onclick=async()=>{
 };
 function drawDropClaims() {
   if(!dropShapes.length||!$('drop-overlay').checked)return;
-  ctx.save();ctx.strokeStyle='#f4c660';ctx.lineWidth=2;
-  for(const poly of dropShapes){ctx.beginPath();poly.forEach(([x,y],i)=>{const s=worldToScreen(x,y);if(i)ctx.lineTo(...s);else ctx.moveTo(...s);});ctx.closePath();ctx.stroke();}
+  ctx.save();ctx.strokeStyle='rgba(18, 23, 27, 0.92)';ctx.lineWidth=3;ctx.lineJoin='round';ctx.lineCap='round';ctx.fillStyle='rgba(15, 20, 25, 0.055)';
+  for(const poly of dropShapes){ctx.beginPath();poly.forEach(([x,y],i)=>{const s=worldToScreen(x,y);if(i)ctx.lineTo(...s);else ctx.moveTo(...s);});ctx.closePath();ctx.fill();ctx.stroke();}
   ctx.restore();
 }
